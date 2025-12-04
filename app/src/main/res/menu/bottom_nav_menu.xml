@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_biodata"
+        android:icon="@drawable/ic_person"
+        android:title="Biodata" />
+    <item
+        android:id="@+id/nav_pendidikan"
+        android:icon="@drawable/ic_school"
+        android:title="Pendidikan" />
+    <item
+        android:id="@+id/nav_cv"
+        android:icon="@drawable/ic_work"
+        android:title="CV" />
+</menu>

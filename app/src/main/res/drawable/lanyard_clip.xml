@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The main clip body -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/black"/>
+            <size android:width="60dp" android:height="30dp"/>
+            <corners android:topLeftRadius="8dp" android:topRightRadius="8dp"/>
+        </shape>
+    </item>
+    <!-- The hole in the clip -->
+    <item android:gravity="center" android:width="30dp" android:height="8dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/white"/>
+        </shape>
+    </item>
+</layer-list>

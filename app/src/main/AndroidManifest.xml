@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" >
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Alvinbasari" >
+        <activity
+            android:name=".ScrollingActivity"
+            android:exported="false"
+            android:label="@string/title_activity_scrolling"
+            android:theme="@style/Theme.Alvinbasari.NoActionBar" />
+        <activity
+            android:name=".CalculatorAngka"
+            android:exported="false"
+            android:theme="@style/Theme.Alvinbasari.NoActionBar" />
+        <activity
+            android:name=".tampilanWeb"
+            android:exported="false"
+            android:theme="@style/Theme.Alvinbasari.NoActionBar" />
+        <activity
+            android:name=".MenuProgram"
+            android:exported="false"
+            android:theme="@style/Theme.Alvinbasari.NoActionBar" />
+        <activity
+            android:name=".dataPribadi"
+            android:exported="false"
+            android:theme="@style/Theme.Alvinbasari.NoActionBar" />
+        <activity
+            android:name=".follower"
+            android:exported="false"
+            android:theme="@style/Theme.Alvinbasari.NoActionBar" />
+        <activity
+            android:name=".UtsWajibActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Alvinbasari.NoActionBar" />
+        <activity
+            android:name=".WarisActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Alvinbasari.NoActionBar" />
+        <activity
+            android:name=".KalkulatorWanprestasiActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Alvinbasari.NoActionBar" />
+        <activity
+            android:name=".KalkulatorGantiRugiPMHActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Alvinbasari.NoActionBar" />
+        <activity
+            android:name=".KalkulatorProgrammerActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Alvinbasari.NoActionBar" />
+        <activity
+            android:name=".RecipeFinderActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Alvinbasari.NoActionBar" />
+        <activity
+            android:name=".RecipeDetailActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Alvinbasari.NoActionBar" />
+        <activity
+            android:name=".LoginActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Alvinbasari.NoActionBar" >
+        </activity>
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Alvinbasari.NoActionBar" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>

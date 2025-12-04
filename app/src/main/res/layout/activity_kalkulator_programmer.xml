@@ -1,0 +1,197 @@
+<!-- Ini adalah file layout XML untuk antarmuka pengguna (UI) Kalkulator Programmer.
+     Saya mendesain layout ini agar intuitif dan fungsional, dengan area tampilan
+     yang jelas dan keypad yang mudah digunakan. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="8dp"
+    tools:context=".KalkulatorProgrammerActivity">
+
+    <!-- Area Tampilan (Display Area) -->
+    <!-- Bagian ini saya gunakan untuk menampilkan angka yang sedang diinput/dihitung
+         serta hasil konversinya secara real-time ke berbagai basis. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@android:color/darker_gray"
+        android:padding="8dp"
+        android:layout_marginBottom="8dp"
+        android:layout_marginTop="24dp">
+
+        <!-- TextView untuk menampilkan input/ekspresi utama. -->
+        <TextView
+            android:id="@+id/currentInputDisplay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="0"
+            android:textColor="@android:color/white"
+            android:textSize="36sp"
+            android:gravity="end"
+            android:layout_marginBottom="8dp"/>
+
+        <!-- TextView untuk menampilkan nilai dalam basis Heksadesimal. -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="HEX:"
+            android:textColor="@android:color/white"
+            android:textStyle="bold"/>
+        <TextView
+            android:id="@+id/displayHex"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="0"
+            android:textColor="@android:color/white"
+            android:textSize="24sp"
+            android:gravity="end"/>
+
+        <!-- TextView untuk menampilkan nilai dalam basis Desimal. -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="DEC:"
+            android:textColor="@android:color/white"
+            android:textStyle="bold"/>
+        <TextView
+            android:id="@+id/displayDec"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="0"
+            android:textColor="@android:color/white"
+            android:textSize="24sp"
+            android:gravity="end"/>
+
+        <!-- TextView untuk menampilkan nilai dalam basis Oktal. -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="OCT:"
+            android:textColor="@android:color/white"
+            android:textStyle="bold"/>
+        <TextView
+            android:id="@+id/displayOct"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="0"
+            android:textColor="@android:color/white"
+            android:textSize="24sp"
+            android:gravity="end"/>
+
+        <!-- TextView untuk menampilkan nilai dalam basis Biner. -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="BIN:"
+            android:textColor="@android:color/white"
+            android:textStyle="bold"/>
+        <TextView
+            android:id="@+id/displayBin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="0"
+            android:textColor="@android:color/white"
+            android:textSize="24sp"
+            android:gravity="end"/>
+
+    </LinearLayout>
+
+    <!-- Area Pemilihan Basis (Base Selection) -->
+    <!-- RadioGroup ini saya gunakan agar pengguna dapat memilih basis angka
+         yang ingin digunakan (HEX, DEC, OCT, BIN). Hanya satu basis yang bisa aktif pada satu waktu. -->
+    <RadioGroup
+        android:id="@+id/radioGroupBaseSelection"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:checkedButton="@id/radioDec"
+        android:layout_marginBottom="8dp">
+
+        <RadioButton
+            android:id="@+id/radioHex"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="HEX"/>
+        <RadioButton
+            android:id="@+id/radioDec"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="DEC"/>
+        <RadioButton
+            android:id="@+id/radioOct"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="OCT"/>
+        <RadioButton
+            android:id="@+id/radioBin"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="BIN"/>
+    </RadioGroup>
+
+    <!-- Area Keypad -->
+    <!-- Bagian ini berisi semua tombol angka, huruf heksadesimal, operator,
+         dan tombol kontrol seperti Clear, Equals, dan Backspace. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <!-- Tombol Angka dan Huruf (0-9, A-F) -->
+        <!-- Saya menggunakan GridLayout untuk menata tombol-tombol ini
+             agar terlihat rapi dalam baris dan kolom. -->
+        <GridLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="3"
+            android:columnCount="4"
+            android:rowCount="5">
+
+            <Button android:id="@+id/buttonA" android:text="A" style="@style/Widget.AppCompat.Button" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="2dp"/>
+            <Button android:id="@+id/buttonB" android:text="B" style="@style/Widget.AppCompat.Button" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="2dp"/>
+            <Button android:id="@+id/buttonC" android:text="C" style="@style/Widget.AppCompat.Button" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="2dp"/>
+            <Button android:id="@+id/buttonD" android:text="D" style="@style/Widget.AppCompat.Button" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="2dp"/>
+
+            <Button android:id="@+id/buttonE" android:text="E" style="@style/Widget.AppCompat.Button" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="2dp"/>
+            <Button android:id="@+id/buttonF" android:text="F" style="@style/Widget.AppCompat.Button" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="2dp"/>
+            <Button android:id="@+id/button7" android:text="7" style="@style/Widget.AppCompat.Button" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="2dp"/>
+            <Button android:id="@+id/button8" android:text="8" style="@style/Widget.AppCompat.Button" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="2dp"/>
+
+            <Button android:id="@+id/button9" android:text="9" style="@style/Widget.AppCompat.Button" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="2dp"/>
+            <Button android:id="@+id/button4" android:text="4" style="@style/Widget.AppCompat.Button" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="2dp"/>
+            <Button android:id="@+id/button5" android:text="5" style="@style/Widget.AppCompat.Button" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="2dp"/>
+            <Button android:id="@+id/button6" android:text="6" style="@style/Widget.AppCompat.Button" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="2dp"/>
+
+            <Button android:id="@+id/button1" android:text="1" style="@style/Widget.AppCompat.Button" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="2dp"/>
+            <Button android:id="@+id/button2" android:text="2" style="@style/Widget.AppCompat.Button" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="2dp"/>
+            <Button android:id="@+id/button3" android:text="3" style="@style/Widget.AppCompat.Button" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="2dp"/>
+            <Button android:id="@+id/button0" android:text="0" style="@style/Widget.AppCompat.Button" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="2dp"/>
+
+            <Button android:id="@+id/buttonBackspace" android:text="DEL" style="@style/Widget.AppCompat.Button.Colored" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_columnSpan="2" android:layout_margin="2dp"/>
+            <Button android:id="@+id/buttonClear" android:text="C" style="@style/Widget.AppCompat.Button.Colored" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="2dp"/>
+            <Button android:id="@+id/buttonEquals" android:text="=" style="@style/Widget.AppCompat.Button.Colored" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="2dp"/>
+
+        </GridLayout>
+
+        <!-- Tombol Operator -->
+        <!-- LinearLayout ini menampung tombol-tombol operasi aritmatika dasar. -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <Button android:id="@+id/buttonDivide" android:text="/" style="@style/Widget.AppCompat.Button" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_margin="2dp"/>
+            <Button android:id="@+id/buttonMultiply" android:text="*" style="@style/Widget.AppCompat.Button" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_margin="2dp"/>
+            <Button android:id="@+id/buttonSubtract" android:text="-" style="@style/Widget.AppCompat.Button" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_margin="2dp"/>
+            <Button android:id="@+id/buttonAdd" android:text="+" style="@style/Widget.AppCompat.Button" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_margin="2dp"/>
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</LinearLayout>

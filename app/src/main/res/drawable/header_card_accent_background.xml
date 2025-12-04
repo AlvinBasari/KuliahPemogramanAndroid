@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- White background for the entire card content area -->
+    <item android:drawable="@android:color/white" />
+
+    <!-- Blue accent from below the logo -->
+    <item android:top="144dp"> <!-- This value might need slight adjustment after visual test -->
+        <shape android:shape="rectangle">
+            <solid android:color="@color/colorPrimary" />
+        </shape>
+    </item>
+</layer-list>
