@@ -35,7 +35,6 @@ public class KalkulatorWanprestasiActivity extends AppCompatActivity {
     private RadioGroup radioGroupPeriodeDenda;
     private EditText editTanggalGugatanDiajukan;
     private Button btnHitungDenda;
-    private TextView textResult;
 
     // Saya buat formatter ini sekali saja sebagai konstanta agar efisien.
     private final DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -115,7 +114,6 @@ public class KalkulatorWanprestasiActivity extends AppCompatActivity {
         radioGroupPeriodeDenda = findViewById(R.id.radioGroupPeriodeDenda);
         editTanggalGugatanDiajukan = findViewById(R.id.editTanggalGugatanDiajukan);
         btnHitungDenda = findViewById(R.id.btnHitungDenda);
-        textResult = findViewById(R.id.textResult);
 
         // Saya set tanggal hari ini sebagai default agar memudahkan pengguna.
         editTanggalPerhitungan.setText(LocalDate.now().format(dateFormatter));
@@ -262,11 +260,55 @@ public class KalkulatorWanprestasiActivity extends AppCompatActivity {
         }
 
         // --- LANGKAH 3: MENAMPILKAN HASIL ---
-        // Jika perhitungan berhasil (hasil tidak null), tampilkan hasilnya ke UI.
+        // Jika perhitungan berhasil (hasil tidak null), tampilkan hasilnya ke UI dengan layout baru.
         if (hasil != null) {
-            // Saya panggil .toFormattedString() dari objek hasil, yang sudah saya siapkan untuk menghasilkan output yang rapi.
-            textResult.setText(hasil.toFormattedString());
+            displayResult(hasil);
         }
+    }
+    
+    /**
+     * Method untuk menampilkan hasil dengan layout card yang terstruktur.
+     */
+    private void displayResult(HasilPerhitungan hasil) {
+        // Format currency
+        java.util.Locale localeID = new java.util.Locale("in", "ID");
+        java.text.NumberFormat currencyFormat = java.text.NumberFormat.getCurrencyInstance(localeID);
+        
+        // Show all cards
+        findViewById(R.id.cardTotal).setVisibility(View.VISIBLE);
+        findViewById(R.id.cardDetail).setVisibility(View.VISIBLE);
+        findViewById(R.id.cardPenjelasan).setVisibility(View.VISIBLE);
+        findViewById(R.id.cardDasarHukum).setVisibility(View.VISIBLE);
+        findViewById(R.id.cardRekomendasi).setVisibility(View.VISIBLE);
+        findViewById(R.id.cardDisclaimer).setVisibility(View.VISIBLE);
+        
+        // Populate total
+        TextView textTotal = findViewById(R.id.textTotalDenda);
+        textTotal.setText(currencyFormat.format(hasil.getTotalDenda()));
+        
+        // Populate detail
+        TextView textDetail = findViewById(R.id.textDetailPerhitungan);
+        textDetail.setText(hasil.getDetailPerhitungan());
+        
+        // Populate penjelasan
+        TextView textPenjelasan = findViewById(R.id.textPenjelasanHukum);
+        textPenjelasan.setText(hasil.getPenjelasanHukum());
+        
+        // Populate dasar hukum
+        TextView textDasarHukum = findViewById(R.id.textDasarHukum);
+        StringBuilder dasarHukumText = new StringBuilder();
+        for (String dasar : hasil.getDasarHukum()) {
+            dasarHukumText.append("• ").append(dasar).append("\n\n");
+        }
+        textDasarHukum.setText(dasarHukumText.toString().trim());
+        
+        // Populate rekomendasi
+        TextView textRekomendasi = findViewById(R.id.textRekomendasi);
+        StringBuilder rekomendasiText = new StringBuilder();
+        for (String rekomendasi : hasil.getRekomendasiTindakan()) {
+            rekomendasiText.append("✓ ").append(rekomendasi).append("\n\n");
+        }
+        textRekomendasi.setText(rekomendasiText.toString().trim());
     }
 }
 

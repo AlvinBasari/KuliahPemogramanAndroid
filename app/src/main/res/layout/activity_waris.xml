@@ -123,11 +123,13 @@
                         <CheckBox android:id="@+id/checkAyah" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ayah" />
                         <CheckBox android:id="@+id/checkIbu" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ibu" />
                         <CheckBox android:id="@+id/checkKakek" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Kakek (dari Ayah)" />
+                        <CheckBox android:id="@+id/checkNenek" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Nenek (dari Ayah/Ibu)" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
                 <!-- Anak -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardAnak"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:cardCornerRadius="16dp"
@@ -142,7 +144,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Anak"
+                            android:text="Anak &amp; Cucu"
                             android:textSize="18sp"
                             android:textStyle="bold"
                             android:textColor="#333333"
@@ -170,11 +172,51 @@
                                 android:layout_height="wrap_content"
                                 android:inputType="number"/>
                         </com.google.android.material.textfield.TextInputLayout>
+                        
+                        <LinearLayout
+                            android:id="@+id/containerCucu"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Cucu (dari Anak Laki-laki)"
+                            android:textSize="14sp"
+                            android:textStyle="italic"
+                            android:textColor="#666666"
+                            android:layout_marginTop="12dp"
+                            android:layout_marginBottom="8dp"/>
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="8dp"
+                            android:hint="Jumlah cucu laki-laki">
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/editCucuLaki"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="number"/>
+                        </com.google.android.material.textfield.TextInputLayout>
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:hint="Jumlah cucu perempuan">
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/editCucuPerempuan"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="number"/>
+                        </com.google.android.material.textfield.TextInputLayout>
+                        </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
                 <!-- Saudara -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardSaudara"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:cardCornerRadius="16dp"
@@ -270,6 +312,7 @@
 
                 <!-- Kerabat Lainnya -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardKerabat"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:cardCornerRadius="16dp"
@@ -315,12 +358,12 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnHitungWaris"
                     android:layout_width="match_parent"
                     android:layout_height="60dp"
                     android:text="Hitung Waris"
-                    android:layout_marginBottom="16dp"/>
+                    android:layout_marginBottom="24dp"/>
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -330,24 +373,155 @@
                     android:textStyle="bold"
                     android:textColor="#333333"
                     android:layout_gravity="center_horizontal"
-                    android:layout_marginBottom="8dp"/>
+                    android:layout_marginBottom="16dp"/>
 
+                <!-- Total Harta Card (Header) -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardTotalHarta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="4dp"
+                    app:cardBackgroundColor="@color/colorPrimary"
+                    android:layout_marginBottom="16dp"
+                    android:visibility="gone">
+                    
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="20dp">
+                        
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="💰 TOTAL HARTA WARISAN"
+                            android:textSize="14sp"
+                            android:textColor="@android:color/white"
+                            android:layout_gravity="center_horizontal"
+                            android:layout_marginBottom="8dp"/>
+                        
+                        <TextView
+                            android:id="@+id/textTotalHartaResult"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Rp 0"
+                            android:textSize="28sp"
+                            android:textStyle="bold"
+                            android:textColor="@android:color/white"
+                            android:layout_gravity="center_horizontal"/>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Kasus Khusus Card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardKasusKhusus"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="2dp"
-                    app:cardBackgroundColor="#E3F2FD">
-                    <TextView
-                        android:id="@+id/textResult"
+                    app:cardBackgroundColor="#FFF3E0"
+                    android:layout_marginBottom="12dp"
+                    android:visibility="gone">
+                    
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:padding="16dp"
-                        android:text="Hasil Perhitungan Akan Tampil di Sini"
-                        android:textColor="#1976D2"
-                        android:textStyle="bold"
-                        android:textSize="14sp" />
+                        android:orientation="vertical"
+                        android:padding="16dp">
+                        
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="⚠️ Kasus Khusus"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:textColor="#E65100"
+                            android:layout_marginBottom="8dp"/>
+                        
+                        <TextView
+                            android:id="@+id/textKasusKhusus"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text=""
+                            android:textSize="14sp"
+                            android:textColor="#424242"
+                            android:lineSpacingExtra="4dp"/>
+                    </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
+
+                <!-- Ahli Waris Container (Programmatically Added Cards) -->
+                <LinearLayout
+                    android:id="@+id/containerAhliWaris"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"/>
+
+                <!-- Sisa Harta Card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardSisaHarta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="#E8F5E9"
+                    android:layout_marginBottom="12dp"
+                    android:visibility="gone">
+                    
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+                        
+                        <TextView
+                            android:id="@+id/textSisaHartaLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="✅ Sisa Harta"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:textColor="#2E7D32"
+                            android:layout_marginBottom="8dp"/>
+                        
+                        <TextView
+                            android:id="@+id/textSisaHarta"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text=""
+                            android:textSize="14sp"
+                            android:textColor="#424242"
+                            android:lineSpacingExtra="4dp"/>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Disclaimer Card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardDisclaimer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="1dp"
+                    app:cardBackgroundColor="#F5F5F5"
+                    android:visibility="gone">
+                    
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="12dp"
+                        android:text="⚖️ Disclaimer: Perhitungan ini berdasarkan hukum waris Islam (Faraid) dan KHI. Konsultasikan dengan ahli waris atau notaris untuk pembagian resmi."
+                        android:textSize="11sp"
+                        android:textColor="#757575"
+                        android:textStyle="italic"
+                        android:lineSpacingExtra="2dp"/>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Hidden Legacy Result (Keep for Fallback) -->
+                <TextView
+                    android:id="@+id/textResult"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"/>
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

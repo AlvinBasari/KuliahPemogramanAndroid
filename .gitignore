@@ -13,3 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+gradle.properties
+*.aab
+*.apk
+logcat.txt
+.idea/

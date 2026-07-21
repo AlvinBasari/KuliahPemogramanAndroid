@@ -1,14 +1,20 @@
 package com.mercusuar.alvinbasari;
 
-import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
+import android.view.MenuItem;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.fragment.app.Fragment;
+
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.mercusuar.alvinbasari.fragments.ContactFragment;
+import com.mercusuar.alvinbasari.fragments.HomeFragment;
+import com.mercusuar.alvinbasari.fragments.ProfileFragment;
 
 public class MenuProgram extends AppCompatActivity {
 
@@ -22,108 +28,102 @@ public class MenuProgram extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        // Setup Custom Bottom Navigation
+        com.mercusuar.alvinbasari.custom.CurvedBottomNavigationView bottomNav = findViewById(R.id.customBottomNav);
+
+        // Add items manually
+        int[] icons = {
+            R.drawable.ic_contact,
+            R.drawable.ic_home_nav,
+            R.drawable.ic_account
+        };
+        String[] titles = {"Contact", "Home", "Profile"}; 
         
-        // Button 1: Navigate to Data Pribadi
-        findViewById(R.id.btn_program_1).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(MenuProgram.this, dataPribadi.class);
-                startActivity(intent);
+        bottomNav.addItems(icons, titles);
+
+        // Set listener
+        bottomNav.setOnItemSelectedListener(index -> {
+            Fragment fragment = null;
+            if (index == 0) { // Contact
+                fragment = new ContactFragment();
+            } else if (index == 1) { // Home
+                fragment = new HomeFragment();
+            } else if (index == 2) { // Profile
+                fragment = new ProfileFragment();
+            }
+
+            if (fragment != null) {
+                loadFragment(fragment);
             }
         });
+
+        // Load Home Fragment by default
+        if (savedInstanceState == null) {
+            loadFragment(new HomeFragment());
+            bottomNav.setSelectedItem(1); // Select Home (index 1)
+        }
         
-        // Button 2: Navigate to Scrolling Activity
-        findViewById(R.id.btn_program_2).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(MenuProgram.this, ScrollingActivity.class);
-                startActivity(intent);
+        // Request Notification Permission and Sync Token
+        checkNotificationPermission();
+        syncFcmToken();
+    }
+    
+    private void checkNotificationPermission() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) 
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                androidx.core.app.ActivityCompat.requestPermissions(this,
+                    new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 101);
             }
-        });
-        
-        // Button 3: Navigate to WebView
-        findViewById(R.id.btn_program_3).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(MenuProgram.this, tampilanWeb.class);
-                startActivity(intent);
-            }
-        });
+        }
+    }
 
-        // Button 4: Navigate to Calculator
-        findViewById(R.id.btn_program_4).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(MenuProgram.this, CalculatorAngka.class);
-                startActivity(intent);
-            }
-        });
+    private void syncFcmToken() {
+        com.mercusuar.alvinbasari.util.SessionManager sessionManager = new com.mercusuar.alvinbasari.util.SessionManager(this);
+        if (sessionManager.isLoggedIn()) {
+            com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken()
+                .addOnCompleteListener(task -> {
+                    if (!task.isSuccessful()) {
+                        android.util.Log.w("FCM_UPDATE", "Fetching FCM registration token failed", task.getException());
+                        return;
+                    }
+                    String token = task.getResult();
+                    String userId = String.valueOf(sessionManager.getUserId());
+                    String authToken = "Bearer " + sessionManager.getAuthToken();
+                    
+                    com.mercusuar.alvinbasari.network.RecipeApiService apiService = 
+                        com.mercusuar.alvinbasari.network.RetrofitClient.getRecipeApiService();
+                        
+                    apiService.updateFcmToken(authToken, userId, token).enqueue(new retrofit2.Callback<Void>() {
+                        @Override
+                        public void onResponse(retrofit2.Call<Void> call, retrofit2.Response<Void> response) {
+                             if (response.isSuccessful()) {
+                                 android.util.Log.d("FCM_UPDATE", "Token updated from MenuProgram");
+                             } else {
+                                 android.util.Log.e("FCM_UPDATE", "Failed to update token from MenuProgram: " + response.code());
+                             }
+                        }
+                        @Override
+                        public void onFailure(retrofit2.Call<Void> call, Throwable t) {
+                             android.util.Log.e("FCM_UPDATE", "Error updating token from MenuProgram", t);
+                        }
+                    });
+                });
+        }
+    }
 
-        // Button 5: Navigate to Follower
-        findViewById(R.id.btn_program_5).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(MenuProgram.this, follower.class);
-                startActivity(intent);
-            }
-        });
-        
-        // Button 6: Navigate to UTS WAJIB
-        findViewById(R.id.btn_program_6).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(MenuProgram.this, UtsWajibActivity.class);
-                startActivity(intent);
-            }
-        });
-
-        // Button 7: Navigate to Waris Calculator
-        findViewById(R.id.btn_program_7).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(MenuProgram.this, WarisActivity.class);
-                startActivity(intent);
-            }
-        });
-
-        // Button 8: Navigate to Kalkulator Wanprestasi
-        findViewById(R.id.btn_program_8).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(MenuProgram.this, KalkulatorWanprestasiActivity.class);
-                startActivity(intent);
-            }
-        });
-
-        // Button 9: Navigate to Kalkulator Ganti Rugi PMH
-        findViewById(R.id.btn_program_9).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(MenuProgram.this, KalkulatorGantiRugiPMHActivity.class);
-                startActivity(intent);
-            }
-        });
-
-        // Button 10: Navigate to Kalkulator Programmer
-        findViewById(R.id.btn_program_10).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(MenuProgram.this, KalkulatorProgrammerActivity.class);
-                startActivity(intent);
-            }
-        });
-
-        // Button 11: Navigate to Cari Resep
-        findViewById(R.id.btn_program_11).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(MenuProgram.this, RecipeFinderActivity.class);
-                startActivity(intent);
-            }
-        });
-        
-
-        
-
+    private boolean loadFragment(Fragment fragment) {
+        if (fragment != null) {
+            getSupportFragmentManager()
+                    .beginTransaction()
+                    .replace(R.id.fragment_container, fragment)
+                    .commit();
+            return true;
+        }
+        return false;
     }
 }
+
+
+        

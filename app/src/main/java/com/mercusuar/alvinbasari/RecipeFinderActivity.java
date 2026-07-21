@@ -1,8 +1,7 @@
 package com.mercusuar.alvinbasari;
 
+import android.content.Intent;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -14,57 +13,56 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.mercusuar.alvinbasari.network.RecipeApiService;
+import com.mercusuar.alvinbasari.network.RetrofitClient;
+import com.mercusuar.alvinbasari.recipe.RecipeResponse;
+import com.mercusuar.alvinbasari.recipe.SubmitRecipeActivity;
+
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 /**
- * Ini adalah kelas Activity utama untuk fitur Pencari Resep Makanan.
- * Saya merancang kelas ini untuk menangani semua interaksi pengguna di layar pencarian,
- * termasuk mengelola input, memicu proses pencarian di latar belakang menggunakan ExecutorService,
- * dan menampilkan hasilnya dalam sebuah RecyclerView.
+ * Activity utama untuk fitur Pencari Resep Makanan.
+ * Menggunakan Retrofit untuk mengambil data dari server sendiri.
+ * User juga dapat mengajukan resep baru melalui FAB.
  */
 public class RecipeFinderActivity extends AppCompatActivity {
 
-    // --- DEKLARASI VARIABEL UNTUK KOMPONEN UI & DATA ---
-
     private EditText editSearchQuery;
-    private Button btnSearchRecipe;
+    private android.widget.ImageView btnSearchRecipe;
     private ProgressBar progressBar;
     private TextView textErrorMessage;
     private RecyclerView recyclerViewRecipes;
+    private FloatingActionButton fabSubmitRecipe;
 
     private RecipeAdapter recipeAdapter;
-    private List<RecipeFinder.Recipe> recipeList;
+    private List<RecipeResponse.Recipe> recipeList;
 
-    // Executor untuk menjalankan tugas di background thread.
-    private ExecutorService executor;
-    // Handler untuk mem-posting hasil kembali ke main thread.
-    private Handler handler;
+    private RecipeApiService recipeApiService;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_recipe_finder);
 
-        // Inisialisasi Executor dan Handler
-        executor = Executors.newSingleThreadExecutor();
-        handler = new Handler(Looper.getMainLooper());
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().hide();
+        }
+
+        // Initialize API service
+        recipeApiService = RetrofitClient.getRecipeApiService();
 
         setupViews();
         setupListeners();
         setupRecyclerView();
     }
 
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        // Pastikan untuk mematikan executor saat activity dihancurkan.
-        if (executor != null) {
-            executor.shutdown();
-        }
-    }
+
 
     private void setupViews() {
         editSearchQuery = findViewById(R.id.editSearchQuery);
@@ -72,70 +70,85 @@ public class RecipeFinderActivity extends AppCompatActivity {
         progressBar = findViewById(R.id.progressBar);
         textErrorMessage = findViewById(R.id.textErrorMessage);
         recyclerViewRecipes = findViewById(R.id.recyclerViewRecipes);
+        fabSubmitRecipe = findViewById(R.id.fabSubmitRecipe);
     }
 
     private void setupListeners() {
+        findViewById(R.id.btnBack).setOnClickListener(v -> onBackPressed());
+        
         btnSearchRecipe.setOnClickListener(v -> {
             String query = editSearchQuery.getText().toString().trim();
             if (query.isEmpty()) {
                 Toast.makeText(RecipeFinderActivity.this, "Masukkan nama makanan untuk dicari", Toast.LENGTH_SHORT).show();
             } else {
-                // Memulai pencarian resep menggunakan Executor.
                 searchRecipes(query);
             }
         });
+
+        // FAB untuk submit resep baru
+        if (fabSubmitRecipe != null) {
+            fabSubmitRecipe.setOnClickListener(v -> {
+                Intent intent = new Intent(RecipeFinderActivity.this, SubmitRecipeActivity.class);
+                startActivity(intent);
+            });
+        }
     }
 
     private void setupRecyclerView() {
         recipeList = new ArrayList<>();
         recipeAdapter = new RecipeAdapter(this, recipeList);
-        recyclerViewRecipes.setLayoutManager(new LinearLayoutManager(this));
+        // Use GridLayoutManager with 2 columns
+        recyclerViewRecipes.setLayoutManager(new androidx.recyclerview.widget.GridLayoutManager(this, 2));
         recyclerViewRecipes.setAdapter(recipeAdapter);
     }
 
     /**
-     * Metode untuk melakukan pencarian resep di background thread
-     * dan menampilkan hasilnya di UI thread.
-     * @param query Nama makanan yang dicari.
+     * Mencari resep menggunakan Retrofit API
+     * @param query Nama makanan yang dicari
      */
     private void searchRecipes(final String query) {
-        // Menampilkan progress bar dan membersihkan hasil lama (UI operation).
+        // Show loading state
         progressBar.setVisibility(View.VISIBLE);
         textErrorMessage.setVisibility(View.GONE);
         recipeList.clear();
         recipeAdapter.notifyDataSetChanged();
 
-        // Menjalankan network call di background thread.
-        executor.execute(() -> {
-            String errorMessage = null;
-            List<RecipeFinder.Recipe> result = null;
-
-            try {
-                // Memanggil metode dari kelas RecipeFinder untuk melakukan pencarian.
-                result = RecipeFinder.searchRecipes(query);
-            } catch (Exception e) {
-                // Jika terjadi error, simpan pesan errornya.
-                errorMessage = e.getMessage();
-            }
-
-            final List<RecipeFinder.Recipe> finalResult = result;
-            final String finalErrorMessage = errorMessage;
-
-            // Mem-posting hasil kembali ke main thread untuk update UI.
-            handler.post(() -> {
+        // Make API call using Retrofit
+        recipeApiService.searchRecipes(query, 1).enqueue(new Callback<RecipeResponse>() {
+            @Override
+            public void onResponse(Call<RecipeResponse> call, Response<RecipeResponse> response) {
                 progressBar.setVisibility(View.GONE);
 
-                if (finalErrorMessage != null) {
-                    textErrorMessage.setText("Error: " + finalErrorMessage);
-                    textErrorMessage.setVisibility(View.VISIBLE);
-                } else if (finalResult != null && !finalResult.isEmpty()) {
-                    recipeList.addAll(finalResult);
-                    recipeAdapter.notifyDataSetChanged();
+                if (response.isSuccessful() && response.body() != null) {
+                    List<RecipeResponse.Recipe> results = response.body().getMeals();
+                    
+                    if (results != null && !results.isEmpty()) {
+                        // Update header/status for "Found X results"
+                        textErrorMessage.setText("Found " + results.size() + " results");
+                        textErrorMessage.setTextColor(getResources().getColor(android.R.color.black));
+                        textErrorMessage.setVisibility(View.VISIBLE);
+                        
+                        recipeList.addAll(results);
+                        recipeAdapter.notifyDataSetChanged();
+                    } else {
+                        textErrorMessage.setText("Resep tidak ditemukan untuk pencarian ini.");
+                        textErrorMessage.setTextColor(getResources().getColor(R.color.colorSoftRed));
+                        textErrorMessage.setVisibility(View.VISIBLE);
+                    }
                 } else {
-                    textErrorMessage.setText("Resep tidak ditemukan untuk pencarian ini.");
+                    textErrorMessage.setText("Gagal mengambil data resep. Coba lagi.");
+                    textErrorMessage.setTextColor(getResources().getColor(R.color.colorSoftRed));
                     textErrorMessage.setVisibility(View.VISIBLE);
                 }
-            });
+            }
+
+            @Override
+            public void onFailure(Call<RecipeResponse> call, Throwable t) {
+                progressBar.setVisibility(View.GONE);
+                textErrorMessage.setText("Koneksi internet bermasalah atau server tidak dapat dihubungi. Silakan coba lagi.");
+                textErrorMessage.setVisibility(View.VISIBLE);
+            }
         });
     }
 }
+

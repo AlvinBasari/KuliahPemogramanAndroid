@@ -3,235 +3,281 @@ package com.mercusuar.alvinbasari;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.NumberFormat;
-import java.util.Arrays;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 /**
  * Istilah Hukum Penting:
- * - Perbuatan Melawan Hukum (PMH): Perbuatan yang bertentangan dengan hukum, menimbulkan kerugian, dan pelakunya dapat dimintai pertanggungjawaban.
- * - Kerugian Materiil: Kerugian yang dapat dihitung secara finansial (misalnya biaya perbaikan, kehilangan pendapatan).
- * - Kerugian Immateriil: Kerugian yang tidak dapat dihitung secara finansial secara langsung (misalnya penderitaan batin, rasa malu, hilangnya reputasi).
- * - Hubungan Kausal: Hubungan sebab-akibat antara perbuatan melawan hukum dan kerugian yang timbul.
- * - Mediasi: Upaya penyelesaian sengketa di luar pengadilan dengan bantuan pihak ketiga yang netral (mediator).
+ * - PMH (Perbuatan Melawan Hukum): Pasal 1365 KUHPerdata.
+ * - Kerugian Materiil: Kerugian nyata yang diderita.
+ * - Kerugian Immateriil: Kerugian moril/batin.
+ * - Bunga Moratoir: Bunga karena kelalaian (6% per tahun).
  */
 
-/**
- * Enum ini saya gunakan untuk merepresentasikan tingkat kesalahan pelaku PMH.
- * Ini penting karena tingkat kesalahan dapat memengaruhi besaran ganti rugi
- * yang harus dibayarkan, sesuai dengan prinsip hukum.
- */
 enum TingkatKesalahan {
-    RINGAN, // Kelalaian ringan
-    BERAT, // Kelalaian berat
-    KESENGAJAAN // Perbuatan yang disengaja
+    RINGAN, // Kelalaian ringan (culpa levis)
+    BERAT, // Kelalaian berat (culpa lata)
+    KESENGAJAAN // Dolus
 }
 
-/**
- * Enum ini saya gunakan untuk mengidentifikasi apakah hubungan kausal
- * antara perbuatan dan kerugian bersifat langsung atau tidak langsung.
- * Faktor ini juga bisa memengaruhi penentuan besaran ganti rugi.
- */
 enum FaktorPenyebab {
-    LANGSUNG, // Kerugian terjadi secara langsung akibat perbuatan
-    TIDAK_LANGSUNG // Kerugian terjadi tidak secara langsung, ada perantara atau faktor lain
+    LANGSUNG, // Direct causation
+    TIDAK_LANGSUNG // Indirect causation
+}
+
+enum KategoriKasus {
+    UMUM,
+    PENCEMARAN_NAMA_BAIK,
+    KECELAKAAN_LALU_LINTAS,
+    KERUSAKAN_PROPERTI,
+    CIDERA_JANJI_BISNIS, // Wanprestasi yang menjadi PMH
+    MALPRAKTIK,
+    PERBUATAN_CURANG
+}
+
+enum TingkatPenderitaan {
+    RINGAN,
+    SEDANG,
+    BERAT,
+    SANGAT_BERAT
 }
 
 /**
- * Kelas ini saya gunakan sebagai model data (data class) untuk membungkus
- * semua hasil perhitungan ganti rugi PMH. Tujuannya adalah agar hasil
- * perhitungan dapat dikirimkan secara terstruktur dari kelas logika
- * ke kelas Activity untuk ditampilkan. Ini membantu menjaga kode tetap rapi
- * dan mudah dipahami.
+ * Data class untuk Rincian Kerugian Materiil
  */
+class RincianMateriil {
+    BigDecimal kerugianNyata; // Actual Loss (biaya perbaikan, pengobatan)
+    BigDecimal biayaDikeluarkan; // Cost incurred (transport, sewa pengganti)
+    BigDecimal kehilanganPendapatan; // Lost Income (gaji selama sakit)
+    BigDecimal keuntunganHilang; // Lost Profit (keuntungan bisnis yang gagal didapat)
+
+    public RincianMateriil(BigDecimal kerugianNyata, BigDecimal biayaDikeluarkan, BigDecimal kehilanganPendapatan, BigDecimal keuntunganHilang) {
+        this.kerugianNyata = kerugianNyata;
+        this.biayaDikeluarkan = biayaDikeluarkan;
+        this.kehilanganPendapatan = kehilanganPendapatan;
+        this.keuntunganHilang = keuntunganHilang;
+    }
+
+    public BigDecimal getTotal() {
+        return kerugianNyata.add(biayaDikeluarkan).add(kehilanganPendapatan).add(keuntunganHilang);
+    }
+}
+
+/**
+ * Item tunggal untuk tampilan rincian (baris per baris)
+ */
+class DetailItem {
+    String label;
+    String value;
+    boolean isHeader; // Bold, no value usually
+    boolean isDeduction; // Red color text
+    boolean isHighlight; // Bold/Primary color (Subtotals)
+
+    public DetailItem(String label, String value, boolean isHeader, boolean isDeduction, boolean isHighlight) {
+        this.label = label;
+        this.value = value;
+        this.isHeader = isHeader;
+        this.isDeduction = isDeduction;
+        this.isHighlight = isHighlight;
+    }
+
+    // Constructor helper
+    public static DetailItem header(String label) {
+        return new DetailItem(label, "", true, false, false);
+    }
+
+    public static DetailItem item(String label, String value) {
+        return new DetailItem(label, value, false, false, false);
+    }
+    
+    public static DetailItem deduction(String label, String value) {
+        return new DetailItem(label, value, false, true, false);
+    }
+
+    public static DetailItem subtotal(String label, String value) {
+        return new DetailItem(label, value, false, false, true);
+    }
+}
+
+
 class HasilGantiRugi {
-    // Variabel-variabel ini akan menyimpan semua informasi hasil perhitungan.
-    private final BigDecimal totalGantiRugi;
-    private final String detailPerhitungan;
+    private final BigDecimal totalAkhir;
+    private final List<DetailItem> detailItems; // Changed from String breakdown
     private final String penjelasanHukum;
     private final List<String> dasarHukum;
     private final List<String> rekomendasiTindakan;
 
-    /**
-     * Konstruktor untuk membuat objek HasilGantiRugi.
-     * @param totalGantiRugi Total nilai ganti rugi yang sudah disesuaikan.
-     * @param detailPerhitungan Rincian langkah-langkah perhitungan.
-     * @param penjelasanHukum Penjelasan singkat mengenai dasar hukum PMH.
-     * @param dasarHukum Daftar pasal atau yurisprudensi yang relevan.
-     * @param rekomendasiTindakan Saran tindakan hukum yang bisa diambil.
-     */
-    public HasilGantiRugi(
-            BigDecimal totalGantiRugi,
-            String detailPerhitungan,
-            String penjelasanHukum,
-            List<String> dasarHukum,
-            List<String> rekomendasiTindakan) {
-        this.totalGantiRugi = totalGantiRugi;
-        this.detailPerhitungan = detailPerhitungan;
+    public HasilGantiRugi(BigDecimal totalAkhir, List<DetailItem> detailItems, String penjelasanHukum, List<String> dasarHukum, List<String> rekomendasiTindakan) {
+        this.totalAkhir = totalAkhir;
+        this.detailItems = detailItems;
         this.penjelasanHukum = penjelasanHukum;
         this.dasarHukum = dasarHukum;
         this.rekomendasiTindakan = rekomendasiTindakan;
     }
 
-    /**
-     * Metode ini saya gunakan untuk memformat semua data hasil perhitungan
-     * menjadi sebuah string yang rapi dan mudah dibaca. Ini akan menjadi
-     * output yang ditampilkan di antarmuka pengguna.
-     * Saya menggunakan NumberFormat untuk memformat mata uang agar sesuai
-     * dengan standar Indonesia (Rp).
-     * @return String laporan hasil perhitungan ganti rugi PMH.
-     */
-    public String toFormattedString() {
-        Locale localeID = new Locale("in", "ID");
-        NumberFormat currencyFormat = NumberFormat.getCurrencyInstance(localeID);
-
-        StringBuilder sb = new StringBuilder();
-        sb.append("=== HASIL PERHITUNGAN GANTI RUGI PMH ===\n");
-        sb.append("Total Ganti Rugi: ").append(currencyFormat.format(totalGantiRugi)).append("\n");
-        sb.append("\n--- Detail Perhitungan ---\n");
-        sb.append(detailPerhitungan).append("\n");
-        sb.append("\n--- Penjelasan Hukum ---\n");
-        sb.append(penjelasanHukum).append("\n");
-        sb.append("\n--- Dasar Hukum ---\n");
-        dasarHukum.forEach(s -> sb.append("- ").append(s).append("\n"));
-        sb.append("\n--- Rekomendasi Tindakan Hukum ---\n");
-        rekomendasiTindakan.forEach(s -> sb.append("- ").append(s).append("\n"));
-        sb.append("==========================================\n");
-        sb.append("\n*Disclaimer: Perhitungan ini adalah simulasi dan bukan merupakan nasihat hukum. Konsultasikan dengan profesional hukum untuk kasus spesifik Anda.");
-        return sb.toString();
-    }
+    // Getters
+    public BigDecimal getTotalAkhir() { return totalAkhir; }
+    public List<DetailItem> getDetailItems() { return detailItems; }
+    public String getPenjelasanHukum() { return penjelasanHukum; }
+    public List<String> getDasarHukum() { return dasarHukum; }
+    public List<String> getRekomendasiTindakan() { return rekomendasiTindakan; }
 }
 
 public class KalkulatorGantiRugiPMH {
 
-    private static final BigDecimal SMALL_LOSS_THRESHOLD = new BigDecimal("10000000"); // Rp 10.000.000
-    private static final BigDecimal LARGE_LOSS_THRESHOLD = new BigDecimal("50000000"); // Rp 50.000.000
+    // Thresholds
+    private static final BigDecimal SMALL_LOSS_THRESHOLD = new BigDecimal("10000000"); // 10 juta
+    private static final BigDecimal LARGE_LOSS_THRESHOLD = new BigDecimal("100000000"); // 100 juta
 
-    /**
-     * Metode utama untuk menghitung simulasi ganti rugi akibat Perbuatan Melawan Hukum (PMH).
-     * Saya merancang metode ini agar dapat menerima berbagai parameter input
-     * yang memengaruhi besaran ganti rugi, sesuai dengan prinsip hukum PMH.
-     *
-     * @param kerugianMateriil Jumlah kerugian yang dapat dihitung secara finansial (misal: biaya pengobatan, perbaikan).
-     * @param kerugianImmateriil Jumlah kerugian non-finansial yang diestimasi (misal: penderitaan, nama baik).
-     * @param tingkatKesalahan Tingkat kesalahan pelaku (Ringan, Berat, Kesengajaan).
-     * @param faktorPenyebab Apakah kerugian disebabkan langsung atau tidak langsung oleh perbuatan.
-     * @param adaMediasi Status apakah sudah ada upaya mediasi sebelumnya.
-     * @return Objek HasilGantiRugi yang berisi total ganti rugi, detail, penjelasan hukum, dan rekomendasi.
-     */
-    public static HasilGantiRugi hitungGantiRugi(
-            BigDecimal kerugianMateriil,
-            BigDecimal kerugianImmateriil,
-            TingkatKesalahan tingkatKesalahan,
-            FaktorPenyebab faktorPenyebab,
-            boolean adaMediasi
-    ) {
-        // Menghitung total awal dari kerugian materiel dan immateriil.
-        BigDecimal totalAwal = kerugianMateriil.add(kerugianImmateriil);
-        BigDecimal totalGantiRugi = totalAwal; // Inisialisasi total ganti rugi dengan total awal.
-        StringBuilder detail = new StringBuilder(); // Untuk membangun detail perhitungan yang akan ditampilkan.
-
-        detail.append("Kerugian Materiil: ").append(formatCurrency(kerugianMateriil)).append("\n");
-        detail.append("Kerugian Immateriil: ").append(formatCurrency(kerugianImmateriil)).append("\n");
-        detail.append("Total Awal: ").append(formatCurrency(totalAwal)).append("\n");
-
-        // --- LOGIKA PENYESUAIAN BERDASARKAN TINGKAT KESALAHAN ---
-        // Saya menerapkan penyesuaian ini untuk mensimulasikan bagaimana tingkat kesalahan
-        // dapat memengaruhi besaran ganti rugi di mata hukum.
-        detail.append("Tingkat Kesalahan: ").append(tingkatKesalahan.name()).append("\n");
-        if (tingkatKesalahan == TingkatKesalahan.RINGAN) {
-            // Jika kelalaian ringan, ada pengurangan 25% dari total ganti rugi.
-            totalGantiRugi = totalGantiRugi.multiply(new BigDecimal("0.75")).setScale(2, RoundingMode.HALF_UP);
-            detail.append("  -> Pengurangan 25% karena kelalaian ringan. Total setelah penyesuaian: ").append(formatCurrency(totalGantiRugi)).append("\n");
-        } else if (tingkatKesalahan == TingkatKesalahan.KESENGAJAAN) {
-            // Jika ada unsur kesengajaan, saya tambahkan penalti moral 10%.
-            totalGantiRugi = totalGantiRugi.multiply(new BigDecimal("1.10")).setScale(2, RoundingMode.HALF_UP);
-            detail.append("  -> Penambahan penalti moral 10% karena kesengajaan. Total setelah penyesuaian: ").append(formatCurrency(totalGantiRugi)).append("\n");
-        }
-
-        // --- LOGIKA PENYESUAIAN BERDASARKAN FAKTOR PENYEBAB ---
-        // Penyesuaian ini mensimulasikan pengaruh hubungan kausal terhadap ganti rugi.
-        detail.append("Faktor Penyebab: ").append(faktorPenyebab.name()).append("\n");
-        if (faktorPenyebab == FaktorPenyebab.TIDAK_LANGSUNG) {
-            // Jika faktor penyebab tidak langsung, ada reduksi 25%.
-            totalGantiRugi = totalGantiRugi.multiply(new BigDecimal("0.75")).setScale(2, RoundingMode.HALF_UP);
-            detail.append("  -> Reduksi 25% karena faktor penyebab tidak langsung. Total setelah penyesuaian: ").append(formatCurrency(totalGantiRugi)).append("\n");
-        }
-
-        // Penjelasan hukum singkat mengenai PMH.
-        String penjelasan = "Perbuatan ini memenuhi unsur Perbuatan Melawan Hukum (PMH) berdasarkan Pasal 1365 Kitab Undang-Undang Hukum Perdata (KUHPerdata) karena terdapat: perbuatan, kesalahan, kerugian, dan hubungan kausal.";
-
-        // Daftar dasar hukum yang relevan.
-        List<String> dasarHukum = Arrays.asList(
-                "Pasal 1365 KUHPerdata: Setiap perbuatan melawan hukum yang menimbulkan kerugian pada orang lain, mewajibkan orang yang karena kesalahannya menerbitkan kerugian itu, mengganti kerugian tersebut.",
-                "Pasal 1366 KUHPerdata: Setiap orang bertanggung jawab tidak saja atas kerugian yang disebabkan perbuatannya, melainkan juga atas kerugian yang disebabkan kelalaiannya atau kurang hati-hatinya.",
-                "Pasal 1367 KUHPerdata: Seseorang tidak hanya bertanggung jawab atas kerugian yang disebabkan perbuatannya sendiri, melainkan juga atas kerugian yang disebabkan perbuatan orang-orang yang menjadi tanggungannya, atau disebabkan barang-barang yang berada di bawah pengawasannya.",
-                "Yurisprudensi Mahkamah Agung No. 3169 K/Pdt/1984 tentang unsur-unsur PMH dan ganti rugi."
-        );
-
-        // Memanggil metode helper untuk mendapatkan rekomendasi tindakan hukum.
-        List<String> rekomendasiTindakan = getRekomendasiTindakan(
-                totalGantiRugi, tingkatKesalahan, adaMediasi
-        );
-
-        // Mengembalikan objek HasilGantiRugi yang berisi semua informasi.
-        return new HasilGantiRugi(
-                totalGantiRugi,
-                detail.toString(),
-                penjelasan,
-                dasarHukum,
-                rekomendasiTindakan
-        );
-    }
-
-    /**
-     * Metode helper ini saya gunakan untuk memberikan rekomendasi tindakan hukum
-     * yang relevan berdasarkan hasil perhitungan ganti rugi dan beberapa faktor lainnya.
-     * Rekomendasi ini bersifat dinamis agar lebih sesuai dengan skenario yang disimulasikan.
-     *
-     * @param totalGantiRugi Total nilai ganti rugi yang telah dihitung.
-     * @param tingkatKesalahan Tingkat kesalahan pelaku.
-     * @param adaMediasi Status apakah sudah ada upaya mediasi.
-     * @return Daftar rekomendasi tindakan hukum.
-     */
-    private static List<String> getRekomendasiTindakan(
-            BigDecimal totalGantiRugi,
-            TingkatKesalahan tingkatKesalahan,
-            boolean adaMediasi
-    ) {
-        // Logika untuk memberikan rekomendasi berdasarkan ambang batas kerugian
-        // dan tingkat kesalahan serta status mediasi.
-        if (totalGantiRugi.compareTo(SMALL_LOSS_THRESHOLD) < 0 && !adaMediasi) {
-            return Arrays.asList(
-                    "Upayakan penyelesaian secara non-litigasi (mediasi atau negosiasi) terlebih dahulu, mengingat nilai kerugian yang relatif kecil dan belum adanya upaya mediasi.",
-                    "Kirimkan somasi (teguran resmi) kepada pihak pelaku PMH."
-            );
-        } else if (totalGantiRugi.compareTo(LARGE_LOSS_THRESHOLD) > 0 && tingkatKesalahan == TingkatKesalahan.KESENGAJAAN) {
-            return Arrays.asList(
-                    "Disarankan untuk mengajukan gugatan ganti rugi ke Pengadilan Negeri, mengingat nilai kerugian yang besar dan adanya unsur kesengajaan dari pelaku PMH.",
-                    "Kumpulkan bukti-bukti yang kuat untuk mendukung gugatan Anda."
-            );
-        } else {
-            return Arrays.asList(
-                    "Pertimbangkan untuk melakukan mediasi atau negosiasi dengan pihak pelaku PMH.",
-                    "Jika tidak tercapai kesepakatan, konsultasikan dengan advokat untuk opsi hukum lebih lanjut, termasuk kemungkinan gugatan perdata.",
-                    "Kumpulkan semua bukti terkait perbuatan dan kerugian yang timbul."
-            );
-        }
-    }
-
-    /**
-     * Metode helper ini saya buat untuk memformat nilai BigDecimal menjadi
-     * representasi mata uang Rupiah (IDR) yang mudah dibaca.
-     * Ini penting untuk konsistensi tampilan angka di seluruh aplikasi.
-     * @param value Nilai BigDecimal yang akan diformat.
-     * @return String representasi mata uang.
-     */
-    private static String formatCurrency(BigDecimal value) {
+    public static String formatCurrency(BigDecimal value) {
         Locale localeID = new Locale("in", "ID");
         NumberFormat currencyFormat = NumberFormat.getCurrencyInstance(localeID);
         return currencyFormat.format(value);
     }
 
+    /**
+     * Metode Hitung Utama yang Komprehensif
+     */
+    public static HasilGantiRugi hitungKomprehensif(
+            KategoriKasus kategori,
+            RincianMateriil materiil,
+            TingkatPenderitaan tingkatPenderitaan, // Untuk kalkulasi immateriil
+            TingkatKesalahan tingkatKesalahan, // Pelaku
+            double persentaseKontribusiKorban, // 0 - 50% (Contributory Negligence)
+            FaktorPenyebab hubunganKausal,
+            LocalDate tanggalKejadian, // Untuk hitung bunga
+            boolean adaMediasi
+    ) {
+        List<DetailItem> items = new ArrayList<>();
 
+        // 1. Hitung Materiil Total
+        BigDecimal totalMateriil = materiil.getTotal();
+        items.add(DetailItem.header("1. KERUGIAN MATERIIL"));
+        items.add(DetailItem.item("Kerugian Nyata", formatCurrency(materiil.kerugianNyata)));
+        items.add(DetailItem.item("Biaya Dikeluarkan", formatCurrency(materiil.biayaDikeluarkan)));
+        items.add(DetailItem.item("Kehilangan Pendapatan", formatCurrency(materiil.kehilanganPendapatan)));
+        items.add(DetailItem.item("Keuntungan Hilang", formatCurrency(materiil.keuntunganHilang)));
+        items.add(DetailItem.subtotal("Subtotal Materiil", formatCurrency(totalMateriil)));
+        
+        // Spacer (simulated by empty header logic later or just handled in UI, keeping simple here)
+
+        // 2. Hitung Immateriil
+        double faktorImmateriil = 0.0;
+        switch (tingkatPenderitaan) {
+            case RINGAN: faktorImmateriil = 0.10; break; // 10%
+            case SEDANG: faktorImmateriil = 0.25; break; // 25%
+            case BERAT: faktorImmateriil = 0.50; break; // 50%
+            case SANGAT_BERAT: faktorImmateriil = 1.00; break; // 100%
+        }
+        
+        BigDecimal baseImmateriil = totalMateriil.multiply(BigDecimal.valueOf(faktorImmateriil));
+        
+        if (kategori == KategoriKasus.PENCEMARAN_NAMA_BAIK) {
+             baseImmateriil = baseImmateriil.add(new BigDecimal("10000000"));
+        }
+
+        BigDecimal totalImmateriil = baseImmateriil.setScale(2, RoundingMode.HALF_UP);
+        
+        items.add(DetailItem.header("2. KERUGIAN IMMATERIIL"));
+        items.add(DetailItem.item("Tingkat Penderitaan", tingkatPenderitaan.name()));
+        if (kategori == KategoriKasus.PENCEMARAN_NAMA_BAIK) {
+             items.add(DetailItem.item("Info", "Bobot lebih tinggi untuk Pencemaran Nama Baik"));
+        }
+        items.add(DetailItem.subtotal("Subtotal Immateriil", formatCurrency(totalImmateriil)));
+
+        // 3. Hitung Bunga Moratoir
+        BigDecimal totalBunga = BigDecimal.ZERO;
+        long daysDiff = ChronoUnit.DAYS.between(tanggalKejadian, LocalDate.now());
+        if (daysDiff > 0) {
+            double years = daysDiff / 365.0;
+            BigDecimal rate = BigDecimal.valueOf(0.06); 
+            totalBunga = totalMateriil.multiply(rate).multiply(BigDecimal.valueOf(years));
+        }
+        totalBunga = totalBunga.setScale(2, RoundingMode.HALF_UP);
+
+        items.add(DetailItem.header("3. BUNGA MORATOIR (6% p.a)"));
+        items.add(DetailItem.item("Durasi", daysDiff + " hari"));
+        items.add(DetailItem.subtotal("Subtotal Bunga", formatCurrency(totalBunga)));
+
+        // 4. Total Sementara
+        BigDecimal totalSementara = totalMateriil.add(totalImmateriil).add(totalBunga);
+        // items.add(DetailItem.subtotal("TOTAL SEMENTARA", formatCurrency(totalSementara)));
+
+        // 5. Faktor Penyesuaian
+        BigDecimal currentTotal = totalSementara;
+        boolean hasAdjustment = false;
+        
+        // Collect adjustments first to see if we need the header
+        List<DetailItem> adjustmentItems = new ArrayList<>();
+        
+        if (persentaseKontribusiKorban > 0) {
+            BigDecimal potonganKorban = currentTotal.multiply(BigDecimal.valueOf(persentaseKontribusiKorban / 100.0));
+            currentTotal = currentTotal.subtract(potonganKorban);
+            adjustmentItems.add(DetailItem.deduction("Kontribusi Korban (" + (int)persentaseKontribusiKorban + "%)", "-" + formatCurrency(potonganKorban)));
+            hasAdjustment = true;
+        }
+
+        if (hubunganKausal == FaktorPenyebab.TIDAK_LANGSUNG) {
+            BigDecimal potonganKausal = currentTotal.multiply(BigDecimal.valueOf(0.25));
+            currentTotal = currentTotal.subtract(potonganKausal);
+            adjustmentItems.add(DetailItem.deduction("Penyebab Tdk Langsung (-25%)", "-" + formatCurrency(potonganKausal)));
+            hasAdjustment = true;
+        }
+        
+        if (tingkatKesalahan == TingkatKesalahan.KESENGAJAAN) {
+             BigDecimal penalti = currentTotal.multiply(BigDecimal.valueOf(0.15));
+             currentTotal = currentTotal.add(penalti);
+             adjustmentItems.add(DetailItem.item("Kesengajaan Pelaku (+15%)", "+" + formatCurrency(penalti))); // Not deduction, but additive
+             hasAdjustment = true;
+        } else if (tingkatKesalahan == TingkatKesalahan.RINGAN) {
+             BigDecimal reduksi = currentTotal.multiply(BigDecimal.valueOf(0.10));
+             currentTotal = currentTotal.subtract(reduksi);
+             adjustmentItems.add(DetailItem.deduction("Kelalaian Ringan (-10%)", "-" + formatCurrency(reduksi)));
+             hasAdjustment = true;
+        }
+
+        if (hasAdjustment) {
+            items.add(DetailItem.header("4. FAKTOR PENYESUAIAN"));
+            items.addAll(adjustmentItems);
+        }
+
+        BigDecimal totalAkhir = currentTotal.setScale(2, RoundingMode.HALF_UP);
+        
+        // Construct Dasar Hukum & Rekomendasi
+        String penjelasan = "Perhitungan ini didasari pada prinsip ganti rugi aktual (restitutio in integrum) ditambah dengan estimasi immateriil dan bunga moratoir (jika relevan).";
+        
+        List<String> dasarHukum = new ArrayList<>();
+        dasarHukum.add("Pasal 1365 KUHPerdata");
+        dasarHukum.add("Pasal 1243 - 1252 KUHPerdata");
+        if (totalBunga.compareTo(BigDecimal.ZERO) > 0) {
+            dasarHukum.add("Staatsblad 1848 No. 22");
+        }
+        
+        List<String> rekomendasi = generateRekomendasi(totalAkhir, kategori, adaMediasi, tingkatKesalahan);
+
+        return new HasilGantiRugi(totalAkhir, items, penjelasan, dasarHukum, rekomendasi);
+    }
+
+    private static List<String> generateRekomendasi(BigDecimal total, KategoriKasus kategori, boolean mediasi, TingkatKesalahan kesalahan) {
+        List<String> rek = new ArrayList<>();
+        
+        if (total.compareTo(SMALL_LOSS_THRESHOLD) <= 0) {
+             rek.add("Nilai kerugian KECIL. Utamakan kekeluargaan.");
+        } else if (total.compareTo(LARGE_LOSS_THRESHOLD) >= 0) {
+             rek.add("Nilai kerugian BESAR. Disarankan didampingi Pengacara.");
+        }
+
+        if (!mediasi) {
+            rek.add("Lakukan Somasi (Teguran) tertulis minimal 2-3 kali.");
+        } 
+
+        if (kesalahan == TingkatKesalahan.KESENGAJAAN) {
+             rek.add("Pertimbangkan pelaporan PIDANA (Saling melengkapi).");
+        }
+        
+        return rek;
+    }
 }

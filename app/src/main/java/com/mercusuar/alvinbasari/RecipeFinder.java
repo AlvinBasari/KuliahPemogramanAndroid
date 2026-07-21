@@ -126,22 +126,5 @@ public class RecipeFinder {
         return recipes;
     }
 
-    // Main method for testing (optional)
-    public static void main(String[] args) {
-        try {
-            System.out.println("Mencari resep 'Arrabiata'...");
-            List<Recipe> recipes = searchRecipes("Arrabiata");
-            if (recipes != null && !recipes.isEmpty()) {
-                for (Recipe r : recipes) {
-                    System.out.println("\n====================================");
-                    System.out.println(r.toString());
-                    System.out.println("====================================");
-                }
-            } else {
-                System.out.println("Resep tidak ditemukan.");
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
+
 }

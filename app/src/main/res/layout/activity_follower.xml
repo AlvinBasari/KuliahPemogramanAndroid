@@ -80,7 +80,7 @@
                         <ImageView
                             android:layout_width="45dp"
                             android:layout_height="45dp"
-                            android:src="@drawable/btn_facebook"
+                            android:src="@drawable/ic_facebook"
                             android:layout_marginEnd="16dp" />
 
                         <TextView
@@ -113,7 +113,7 @@
                         <ImageView
                             android:layout_width="45dp"
                             android:layout_height="45dp"
-                            android:src="@drawable/btn_ig"
+                            android:src="@drawable/ic_instagram"
                             android:layout_marginEnd="16dp" />
 
                         <TextView
@@ -145,7 +145,7 @@
                         <ImageView
                             android:layout_width="45dp"
                             android:layout_height="45dp"
-                            android:src="@drawable/btn_twitter"
+                            android:src="@drawable/ic_twitter"
                             android:layout_marginEnd="16dp" />
 
                         <TextView

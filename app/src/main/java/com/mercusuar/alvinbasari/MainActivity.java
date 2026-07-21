@@ -17,7 +17,13 @@ public class MainActivity extends AppCompatActivity {
         new android.os.Handler().postDelayed(
             new Runnable() {
                 public void run() {
-                    Intent intent = new Intent(MainActivity.this, MenuProgram.class);
+                    com.mercusuar.alvinbasari.util.SessionManager sessionManager = new com.mercusuar.alvinbasari.util.SessionManager(getApplicationContext());
+                    Intent intent;
+                    if (sessionManager.isLoggedIn()) {
+                        intent = new Intent(MainActivity.this, MenuProgram.class);
+                    } else {
+                        intent = new Intent(MainActivity.this, LoginActivity.class);
+                    }
                     startActivity(intent);
                     finish();
                 }

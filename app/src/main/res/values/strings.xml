@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">alvinbasari</string>
+    <string name="app_name">Mercu Toolkit: Hukum &amp; Tekno</string>
 
     <string name="title_activity_scrolling"></string>
 
@@ -91,4 +91,5 @@
     <string name="link_fb">Alamat Link FB</string>
     <string name="link_instagram">\u0040Alvinbasari</string>
     <string name="link_twitter">\u0040Alvinbasari</string>
+    <string name="toggle_password_visibility">Toggle password visibility</string>
 </resources>

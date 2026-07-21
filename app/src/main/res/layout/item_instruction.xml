@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="16dp">
+
+    <TextView
+        android:id="@+id/tvInstructionStep"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Langkah 1"
+        android:textSize="13sp"
+        android:textColor="@color/colorPrimary"
+        android:textStyle="bold"
+        android:layout_marginBottom="4dp"/>
+
+    <TextView
+        android:id="@+id/tvInstructionText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Instruction detail goes here..."
+        android:textSize="15sp"
+        android:textColor="@color/black"
+        android:lineSpacingExtra="4dp"/>
+    
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#E0E0E0"
+        android:layout_marginTop="8dp"/>
+</LinearLayout>

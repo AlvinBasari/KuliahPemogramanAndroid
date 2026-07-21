@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/login_background"
+    tools:context=".lawsuit.Step2JurisdictionFragment">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="8dp"
+                app:cardBackgroundColor="@android:color/white">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="24dp">
+
+                    <!-- Progress Indicator -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="8dp">
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="4dp"
+                            android:layout_weight="1"
+                            android:background="@color/colorPrimary" />
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="4dp"
+                            android:layout_weight="1"
+                            android:background="@color/colorPrimary"
+                            android:layout_marginStart="4dp" />
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="4dp"
+                            android:layout_weight="1"
+                            android:background="#E0E0E0"
+                            android:layout_marginStart="4dp" />
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="4dp"
+                            android:layout_weight="1"
+                            android:background="#E0E0E0"
+                            android:layout_marginStart="4dp" />
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="4dp"
+                            android:layout_weight="1"
+                            android:background="#E0E0E0"
+                            android:layout_marginStart="4dp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Langkah 2 dari 5"
+                        android:textColor="@color/textSecondary"
+                        android:textSize="12sp"
+                        android:layout_marginBottom="8dp"/>
+
+                    <TextView
+                        android:id="@+id/tv_step_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Pilih Domisili Tergugat"
+                        android:textSize="24sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/black"
+                        android:layout_marginBottom="8dp"/>
+
+                    <!-- Adjustable Hint Card -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/card_hint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="1dp"
+                        app:strokeColor="#B3E5FC"
+                        app:cardBackgroundColor="#E1F5FE"
+                        android:layout_marginBottom="24dp">
+                        
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:animateLayoutChanges="true">
+                            
+                            <!-- Header (Always Visible) -->
+                            <LinearLayout
+                                android:id="@+id/hint_header"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:padding="16dp"
+                                android:gravity="center_vertical"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:background="?attr/selectableItemBackground">
+                                
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:text="💡 Kenapa lokasi pengadilan penting? (Klik)"
+                                    android:textStyle="bold"
+                                    android:textColor="#0277BD"
+                                    android:textSize="14sp"/>
+                                    
+                                <ImageView
+                                    android:id="@+id/img_hint_arrow"
+                                    android:layout_width="24dp"
+                                    android:layout_height="24dp"
+                                    android:src="@android:drawable/arrow_down_float"
+                                    app:tint="#0277BD"/>
+                            </LinearLayout>
+
+                            <!-- Content (Hidden by Default) -->
+                            <LinearLayout
+                                android:id="@+id/hint_content"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:paddingStart="16dp"
+                                android:paddingEnd="16dp"
+                                android:paddingBottom="16dp"
+                                android:visibility="gone">
+                                
+                                <TextView
+                                    android:id="@+id/tv_hint_title"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Aturannya Sederhana:"
+                                    android:textStyle="bold"
+                                    android:textSize="13sp"
+                                    android:textColor="#01579B"
+                                    android:layout_marginBottom="4dp"/>
+                                    
+                                <TextView
+                                    android:id="@+id/tv_hint_detail"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="• Umum: Gugatlah di pengadilan wilayah tempat tinggal LAWAN Anda (Tergugat).\n• Kasus Tanah: Gugatlah di lokasi tanah tersebut berada.\n• Kasus Waris: Gugatlah di tempat tinggal terakhir Almarhum (Pewaris). \n\nSalah pilih lokasi bisa membuat gugatan Anda DITOLAK!"
+                                    android:textSize="13sp"
+                                    android:textColor="#0277BD"
+                                    android:lineSpacingExtra="4dp"/>
+                            </LinearLayout>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- Loading Indicator -->
+                    <ProgressBar
+                        android:id="@+id/progress_loading"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:visibility="gone"
+                        tools:visibility="visible"/>
+
+                    <!-- Court Selection Card -->
+                    <androidx.cardview.widget.CardView
+                        android:id="@+id/card_court_selection"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="2dp"
+                        app:cardBackgroundColor="#F5F5F5"
+                        android:layout_marginBottom="16dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+
+                            <TextView
+                                android:id="@+id/tv_location_label"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Pilih Pengadilan Negeri"
+                                android:textSize="14sp"
+                                android:textStyle="bold"
+                                android:textColor="@color/black"
+                                android:layout_marginBottom="12dp"/>
+
+                            <Spinner
+                                android:id="@+id/spinner_court"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:minHeight="48dp"
+                                android:background="@drawable/edit_text_background"
+                                android:padding="12dp"
+                                android:layout_marginBottom="8dp"/>
+
+                            <TextView
+                                android:id="@+id/tv_court_address"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text=""
+                                android:textSize="12sp"
+                                android:textColor="@color/textSecondary"
+                                android:visibility="gone"
+                                tools:visibility="visible"
+                                tools:text="Jl. Gajah Mada No. 17, Jakarta Pusat"/>
+
+                        </LinearLayout>
+                    </androidx.cardview.widget.CardView>
+
+                    <!-- Use Own Domicile Option (only for Perdata Murni) -->
+                    <androidx.cardview.widget.CardView
+                        android:id="@+id/card_use_own_domicile"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="2dp"
+                        app:cardBackgroundColor="#F5F5F5"
+                        android:layout_marginBottom="24dp"
+                        android:visibility="gone"
+                        tools:visibility="visible">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+
+                            <CheckBox
+                                android:id="@+id/cb_use_own_domicile"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Domisili tergugat tidak diketahui"
+                                android:textSize="14sp"
+                                android:textColor="@color/black"/>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Jika domisili tergugat tidak diketahui, gugatan dapat diajukan di Pengadilan Negeri tempat tinggal penggugat."
+                                android:textSize="12sp"
+                                android:textColor="@color/textSecondary"
+                                android:layout_marginStart="32dp"
+                                android:layout_marginTop="4dp"/>
+
+                        </LinearLayout>
+                    </androidx.cardview.widget.CardView>
+
+                    <!-- Navigation Buttons -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_back"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Kembali"
+                            android:layout_marginEnd="8dp"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            app:strokeColor="@color/colorPrimary"/>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_next"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Selanjutnya"
+                            android:layout_marginStart="8dp"
+                            android:enabled="false"
+                            app:backgroundTint="@color/colorPrimary"/>
+
+                    </LinearLayout>
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+        </LinearLayout>
+    </ScrollView>
+
+</LinearLayout>

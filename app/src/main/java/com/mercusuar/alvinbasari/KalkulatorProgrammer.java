@@ -79,7 +79,7 @@ public class KalkulatorProgrammer {
 
         try {
             // Kunci utama konversi: parse string input ke tipe data 'long' menggunakan radix yang sesuai.
-            long value = Long.parseLong(inputString.trim(), inputBase.radix);
+            long value = Long.parseUnsignedLong(inputString.trim(), inputBase.radix);
 
             // Setelah mendapatkan nilai long, konversi ke string untuk setiap basis jadi mudah
             // menggunakan metode bawaan dari kelas Long.
@@ -140,12 +140,12 @@ public class KalkulatorProgrammer {
             long val = currentOperand; // Ambil nilai numerik saat ini.
             this.currentBase = base; // Set basis internal.
             // Ubah nilai numerik ke string dengan basis baru.
-            currentInputString = Long.toString(val, currentBase.radix).toUpperCase(Locale.ROOT);
+            currentInputString = Long.toUnsignedString(val, currentBase.radix).toUpperCase(Locale.ROOT);
             // Bangun ulang string ekspresi lengkap sesuai keadaan saat ini.
             if (pendingOperator == ' ') {
                 fullExpressionString = currentInputString;
             } else {
-                fullExpressionString = Long.toString(previousOperand, currentBase.radix).toUpperCase(Locale.ROOT) + pendingOperator + currentInputString;
+                fullExpressionString = Long.toUnsignedString(previousOperand, currentBase.radix).toUpperCase(Locale.ROOT) + pendingOperator + currentInputString;
             }
         } catch (NumberFormatException e) {
             // Tangani jika terjadi error saat konversi.
@@ -174,7 +174,7 @@ public class KalkulatorProgrammer {
             if (pendingOperator == ' ') {
                 fullExpressionString = digit;
             } else {
-                fullExpressionString = Long.toString(previousOperand, currentBase.radix).toUpperCase(Locale.ROOT) + pendingOperator + digit;
+                fullExpressionString = Long.toUnsignedString(previousOperand, currentBase.radix).toUpperCase(Locale.ROOT) + pendingOperator + digit;
             }
             newNumberStarted = false;
         } else {
@@ -198,7 +198,7 @@ public class KalkulatorProgrammer {
 
         try {
             // Setelah string diperbarui, parse kembali ke nilai numerik (long).
-            currentOperand = Long.parseLong(currentInputString, currentBase.radix);
+            currentOperand = Long.parseUnsignedLong(currentInputString, currentBase.radix);
         } catch (NumberFormatException e) {
             // Jika terjadi error (misal, overflow), batalkan penambahan digit terakhir.
             currentInputString = currentInputString.substring(0, currentInputString.length() - digit.length());
@@ -229,7 +229,7 @@ public class KalkulatorProgrammer {
         pendingOperator = operator; // Simpan operator yang ditekan.
         newNumberStarted = true; // Set flag bahwa input selanjutnya adalah angka baru.
         // Perbarui tampilan ekspresi.
-        fullExpressionString = Long.toString(previousOperand, currentBase.radix).toUpperCase(Locale.ROOT) + operator;
+        fullExpressionString = Long.toUnsignedString(previousOperand, currentBase.radix).toUpperCase(Locale.ROOT) + operator;
         currentInputString = "0";
     }
 
@@ -251,12 +251,15 @@ public class KalkulatorProgrammer {
                     currentOperand = previousOperand + currentOperand;
                     break;
                 case '-':
+                case '−': // Support minus sign
                     currentOperand = previousOperand - currentOperand;
                     break;
                 case '*':
+                case '×': // Support multiplication sign
                     currentOperand = previousOperand * currentOperand;
                     break;
                 case '/':
+                case '÷': // Support division sign
                     if (currentOperand == 0) {
                         // Tangani kasus pembagian dengan nol.
                         fullExpressionString = "Error: Div by 0";
@@ -271,7 +274,7 @@ public class KalkulatorProgrammer {
                     break;
             }
             // Setelah dihitung, hasilnya menjadi operand saat ini.
-            currentInputString = Long.toString(currentOperand, currentBase.radix).toUpperCase(Locale.ROOT);
+            currentInputString = Long.toUnsignedString(currentOperand, currentBase.radix).toUpperCase(Locale.ROOT);
             fullExpressionString = currentInputString; // Tampilan utama menunjukkan hasil.
             pendingOperator = ' '; // Reset operator.
             newNumberStarted = true;

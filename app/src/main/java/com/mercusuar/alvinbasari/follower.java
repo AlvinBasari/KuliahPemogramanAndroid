@@ -5,7 +5,7 @@ import android.os.Bundle;
 import android.content.Intent;
 import android.net.Uri;
 import android.view.View;
-import android.widget.LinearLayout; // Changed to LinearLayout
+import com.google.android.material.card.MaterialCardView;
 
 public class follower extends AppCompatActivity {
 
@@ -14,8 +14,7 @@ public class follower extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_follower);
 
-        // Changed to LinearLayout
-        LinearLayout btnFB = (LinearLayout) findViewById(R.id.btnfb);
+        MaterialCardView btnFB = findViewById(R.id.btnfb);
         btnFB.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View arg0) {
@@ -25,8 +24,7 @@ public class follower extends AppCompatActivity {
             }
         });
 
-        // Changed to LinearLayout
-        LinearLayout btnIG = (LinearLayout) findViewById(R.id.btnig);
+        MaterialCardView btnIG = findViewById(R.id.btnig);
         btnIG.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View arg0) {
@@ -36,8 +34,7 @@ public class follower extends AppCompatActivity {
             }
         });
 
-        // Changed to LinearLayout
-        LinearLayout btnTwit = (LinearLayout) findViewById(R.id.btntwitter);
+        MaterialCardView btnTwit = findViewById(R.id.btntwitter);
         btnTwit.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View arg0) {

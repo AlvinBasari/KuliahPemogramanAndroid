@@ -65,6 +65,27 @@ enum PeriodeDenda {
         sb.append("\n*Disclaimer: Perhitungan ini adalah simulasi dan bukan merupakan nasihat hukum. Konsultasikan dengan profesional hukum untuk kasus spesifik Anda.");
         return sb.toString();
     }
+    
+    // Getter methods untuk akses individual fields
+    public BigDecimal getTotalDenda() {
+        return totalDenda;
+    }
+    
+    public String getDetailPerhitungan() {
+        return detailPerhitungan;
+    }
+    
+    public String getPenjelasanHukum() {
+        return penjelasanHukum;
+    }
+    
+    public List<String> getDasarHukum() {
+        return dasarHukum;
+    }
+    
+    public List<String> getRekomendasiTindakan() {
+        return rekomendasiTindakan;
+    }
 }
 
 public class KalkulatorWanprestasi {

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "174238714209",
+    "project_id": "mercutoolkit",
+    "storage_bucket": "mercutoolkit.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:174238714209:android:683e47f195611c50a7dd20",
+        "android_client_info": {
+          "package_name": "com.mercusuar.alvinbasari"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD604i_Ggxozre1CS-0_56UCwSpsSJNB6I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

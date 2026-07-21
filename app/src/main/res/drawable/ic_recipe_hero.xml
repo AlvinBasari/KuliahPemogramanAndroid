@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    
+    <!-- Background Circle -->
+    <path
+        android:fillColor="#FFF5EC"
+        android:pathData="M60,10 a50,50 0,1,1 0,100 a50,50 0,1,1 0,-100 z"/>
+    
+    <!-- Cooking Pot Body -->
+    <path
+        android:fillColor="#FF6B35"
+        android:pathData="M35,45 h50 v35 c0,8 -6,14 -14,14 h-22 c-8,0 -14,-6 -14,-14 v-35 z"/>
+    
+    <!-- Pot Rim -->
+    <path
+        android:fillColor="#2C3E50"
+        android:pathData="M32,45 h56 c2,0 3,-1 3,-3 v-2 c0,-2 -1,-3 -3,-3 h-56 c-2,0 -3,1 -3,3 v2 c0,2 1,3 3,3 z"/>
+    
+    <!-- Left Handle -->
+    <path
+        android:fillColor="#2C3E50"
+        android:pathData="M30,50 c-5,0 -8,-3 -8,-7 c0,-2 1,-4 3,-4 c1,0 2,1 2,2 c0,2 1,3 3,3 z"/>
+    
+    <!-- Right Handle -->
+    <path
+        android:fillColor="#2C3E50"
+        android:pathData="M90,50 c5,0 8,-3 8,-7 c0,-2 -1,-4 -3,-4 c-1,0 -2,1 -2,2 c0,2 -1,3 -3,3 z"/>
+    
+    <!-- Steam Cloud 1 -->
+    <path
+        android:fillColor="#BDC3C7"
+        android:fillAlpha="0.7"
+        android:pathData="M45,30 c0,-3 2,-5 4,-7 c1,-1 2,-1 2,0 c1,2 -1,4 -1,7 c0,2 1,4 2,5 c1,1 0,2 -1,2 c-3,-1 -6,-3 -6,-7 z"/>
+    
+    <!-- Steam Cloud 2 -->
+    <path
+        android:fillColor="#BDC3C7"
+        android:fillAlpha="0.7"
+        android:pathData="M60,25 c0,-4 2,-6 4,-8 c1,-1 2,-1 2,0 c1,3 -1,5 -1,8 c0,3 1,5 2,6 c1,1 0,2 -1,2 c-3,-1 -6,-4 -6,-8 z"/>
+    
+    <!-- Steam Cloud 3 -->
+    <path
+        android:fillColor="#BDC3C7"
+        android:fillAlpha="0.7"
+        android:pathData="M75,30 c0,-3 2,-5 4,-7 c1,-1 2,-1 2,0 c1,2 -1,4 -1,7 c0,2 1,4 2,5 c1,1 0,2 -1,2 c-3,-1 -6,-3 -6,-7 z"/>
+    
+    <!-- Carrot -->
+    <path
+        android:fillColor="#FF9500"
+        android:pathData="M50,60 l8,15 c0.5,1 -0.5,2 -1.5,2 h-5 c-1,0 -2,-1 -1.5,-2 l8,-15 z"/>
+    
+    <!-- Carrot Leaves -->
+    <path
+        android:fillColor="#27AE60"
+        android:pathData="M50,58 l-2,-4 h1 l1,2 l1,-2 h1 l1,2 l1,-2 h1 l-2,4 z"/>
+    
+    <!-- Tomato -->
+    <path
+        android:fillColor="#E74C3C"
+        android:pathData="M70,62 a6,6 0,1,1 0,12 a6,6 0,1,1 0,-12 z"/>
+    
+    <!-- Tomato Stem -->
+    <path
+        android:fillColor="#27AE60"
+        android:pathData="M70,60 l-2,-3 h4 l-2,3 z"/>
+    
+    <!-- Spoon -->
+    <path
+        android:fillColor="#95A5A6"
+        android:pathData="M95,65 c2,0 4,2 4,4 c0,2 -2,4 -4,4 c-2,0 -4,-2 -4,-4 c0,-2 2,-4 4,-4 z M95,73 v15 c0,1 -0.5,2 -1,2 c-0.5,0 -1,-1 -1,-2 v-15 z"/>
+    
+    <!-- Fork -->
+    <path
+        android:fillColor="#95A5A6"
+        android:pathData="M20,70 v18 c0,1 0.5,2 1,2 c0.5,0 1,-1 1,-2 v-18 z M18,65 v5 h6 v-5 c0,-1.5 -1,-2 -2,-2 h-2 c-1,0 -2,0.5 -2,2 z"/>
+</vector>
